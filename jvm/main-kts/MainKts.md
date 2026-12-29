@@ -74,3 +74,20 @@ with easy interaction with Kotlin code and can be executed:
   ```
 - [`composite/composite.main.kts`](scripts/composite/composite.main.kts) demonstrates script composition capabilities via `@file:Import` annotation
 
+- [`reminders.main.kts`](scripts/reminders.main.kts) reads reminders from standard input
+  and writes a UTC instant and title separated by a tab. Its `@file:DependsOn` uses
+  the JVM artifact of [DateParser Kotlin](https://github.com/Alox1d/dateparser-kotlin)
+  so the Maven resolver gets JVM classes. The first run downloads the dependencies.
+
+  From the repository root, try this with Kotlin 2.2.20 and JDK 21.
+
+  ```sh
+  printf '%s\n' 'Pay rent tomorrow at 7pm' '🎸 Урок завтра в 19:00' | \
+    kotlin jvm/main-kts/scripts/reminders.main.kts America/Los_Angeles 2027-01-01T01:00:37Z
+  ```
+
+  Both reminders resolve to `2027-01-02T03:00:00Z`. The reference instant is
+  still December 31 in Los Angeles. Omit the instant to use the current minute
+  for the whole batch. Blank lines are skipped. Rejected lines are reported
+  by number on stderr while valid rows continue to stdout. The script exits
+  with status 1 if any lines were rejected or 2 for invalid arguments.
